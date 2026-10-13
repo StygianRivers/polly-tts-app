@@ -47,7 +47,7 @@
     <string name="sample_ja_jp_mizuki">はじめまして。ミズキです。読みたいテキストを入力してください。</string>
     <string name="sample_nb_no_liv">"Hei! Jeg heter Liv. Skriv inn noe her, så leser jeg det opp."</string>
     <string name="sample_nl_nl_lotte">"Hoi! mijn naam is Lotte. Ik lees elke tekst voor die je hier invoert."</string>
-    <string name="sample_nl_nl_ruben">"Hoi! mijn naam is Ruben. Ik lees elke tekst voor die je hier invoert."</string>
+    <string name="sample_nl_nl_ruben">"Ik lees elke tekst voor die je hier invoert."</string>
     <string name="sample_pl_pl_ewa">"Cześć, mam na imię Ewa. Przeczytam każdy tekst, który tutaj wpiszesz."</string>
     <string name="sample_pl_pl_jacek">"Cześć, mam na imię Jacek. Przeczytam każdy tekst, który tutaj wpiszesz."</string>
     <string name="sample_pl_pl_jan">"Cześć, mam na imię Jan. Przeczytam każdy tekst, który tutaj wpiszesz."</string>
@@ -62,3 +62,4 @@
     <string name="sample_sv_se_astrid">"Hejsan! Jag heter Astrid och läser upp det som skrivs här."</string>
     <string name="sample_tr_tr_filiz">"Merhaba, benim adım Filiz. Buraya girdiğiniz her metni okuyabilirim."</string>
 </resources>
+    <!-- FILE CHANGED FROM SOURCE -->

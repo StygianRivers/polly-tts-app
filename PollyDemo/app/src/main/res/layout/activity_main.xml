@@ -29,13 +29,32 @@
         android:layout_marginTop="@dimen/activity_vertical_margin"
         android:layout_alignParentStart="true"/>
 
+    <TextView
+        android:id="@+id/fave_label"
+        android:layout_marginTop="@dimen/activity_vertical_margin"
+        android:layout_below="@+id/voicesSpinner"
+        android:text="@string/choose_fave_voice"
+        android:textSize="24sp"
+        android:textStyle="bold"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"/>
+
+    <Spinner
+        android:id="@+id/voicesFave"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/fave_label"
+        android:layout_alignParentLeft="true"
+        android:layout_marginTop="@dimen/activity_vertical_margin"
+        android:layout_alignParentStart="true"/>
+
     <EditText
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:inputType="textMultiLine"
         android:ems="10"
         android:id="@+id/sampleText"
-        android:layout_below="@+id/voicesSpinner"
+        android:layout_below="@+id/voicesFave"
         android:layout_alignParentLeft="true"
         android:layout_alignParentStart="true"
         android:layout_alignParentRight="true"

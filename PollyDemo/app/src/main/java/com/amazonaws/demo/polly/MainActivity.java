@@ -15,6 +15,8 @@
 
 package com.amazonaws.demo.polly;
 
+import static com.amazonaws.services.polly.model.Engine.Standard;
+
 import android.app.Activity;
 import android.media.AudioManager;
 import android.media.MediaPlayer;
@@ -30,6 +32,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.TextView;
+import android.widget.ArrayAdapter;
 
 import com.amazonaws.mobile.client.AWSMobileClient;
 import com.amazonaws.mobile.client.Callback;
@@ -37,6 +40,7 @@ import com.amazonaws.mobile.client.UserStateDetails;
 import com.amazonaws.services.polly.AmazonPollyPresigningClient;
 import com.amazonaws.services.polly.model.DescribeVoicesRequest;
 import com.amazonaws.services.polly.model.DescribeVoicesResult;
+import com.amazonaws.services.polly.model.Engine;
 import com.amazonaws.services.polly.model.OutputFormat;
 import com.amazonaws.services.polly.model.SynthesizeSpeechPresignRequest;
 import com.amazonaws.services.polly.model.Voice;
@@ -53,6 +57,7 @@ public class MainActivity extends Activity {
     private static final String KEY_SELECTED_VOICE_POSITION = "SelectedVoicePosition";
     private static final String KEY_VOICES = "Voices";
     private static final String KEY_SAMPLE_TEXT = "SampleText";
+    public static final Engine withEngine = Standard;
     SpinnerVoiceAdapter spinnerVoiceAdapter;
     View progressBar;
     // Media player
@@ -67,6 +72,9 @@ public class MainActivity extends Activity {
     private ImageButton defaultTextButton;
     private int selectedPosition;
 
+    ArrayList<String> favoriteslist = new ArrayList<>();
+    //static favoriteslist.add("test");
+    
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -85,6 +93,7 @@ public class MainActivity extends Activity {
             restoreInstanceState(savedInstanceState);
         }
         setupVoiceSpinner();
+        setupFavesSpinner();
         initPollyClient();
         setupNewMediaPlayer();
         setupSampleTextEditText();
@@ -132,6 +141,17 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void setupFavesSpinner() {
+        Spinner faveSpinner = (Spinner) findViewById(R.id.voicesFave);
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                this,
+                R.array.favorites_array,
+                android.R.layout.simple_spinner_item
+        );
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        faveSpinner.setAdapter(adapter);
+    }
+
     void initPollyClient() {
         AWSMobileClient.getInstance().initialize(this, new Callback<UserStateDetails>() {
             @Override
@@ -142,7 +162,7 @@ public class MainActivity extends Activity {
 
                 if (voices == null) {
                     // Create describe voices request.
-                    DescribeVoicesRequest describeVoicesRequest = new DescribeVoicesRequest();
+                    DescribeVoicesRequest describeVoicesRequest = new DescribeVoicesRequest().withEngine(Standard);
 
                     try {
                         // Synchronously ask the Polly Service to describe available TTS voices.
@@ -191,14 +211,6 @@ public class MainActivity extends Activity {
 
             @Override
             public void afterTextChanged(Editable s) {
-            }
-        });
-
-        sampleTextEditText.setOnEditorActionListener(new TextView.OnEditorActionListener() {
-            @Override
-            public boolean onEditorAction(TextView v, int actionId, KeyEvent event) {
-                playButton.performClick();
-                return false;
             }
         });
     }
@@ -309,3 +321,4 @@ public class MainActivity extends Activity {
         mediaPlayer.prepareAsync();
     }
 }
+//MODIFIED FROM SOURCE CODE

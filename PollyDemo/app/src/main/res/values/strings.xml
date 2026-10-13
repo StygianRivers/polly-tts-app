@@ -1,5 +1,10 @@
 <resources>
-    <string name="app_name">PollyDemo</string>
+    <string name="app_name">TTS</string>
     <string name="read">Read</string>
-    <string name="choose_voice">Choose a voice</string>
+    <string name="choose_voice">All voices</string>
+    <string name="choose_fave_voice">Favorite voices</string>
+    <string-array name="favorites_array">
+        <item>None</item>
+    </string-array>
 </resources>
+<!-- FILE CHANGED FROM SOURCE -->
