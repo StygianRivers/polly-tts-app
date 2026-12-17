@@ -42,6 +42,7 @@ import com.amazonaws.services.polly.model.DescribeVoicesRequest;
 import com.amazonaws.services.polly.model.DescribeVoicesResult;
 import com.amazonaws.services.polly.model.Engine;
 import com.amazonaws.services.polly.model.OutputFormat;
+import com.amazonaws.services.polly.model.TextType;
 import com.amazonaws.services.polly.model.SynthesizeSpeechPresignRequest;
 import com.amazonaws.services.polly.model.Voice;
 
@@ -53,12 +54,13 @@ import java.util.List;
 
 public class MainActivity extends Activity {
     private static final String TAG = "PollyDemo";
-
     private static final String KEY_SELECTED_VOICE_POSITION = "SelectedVoicePosition";
+    private static final String KEY_SELECTED_FAVE_POSITION = "FaveSelectedVoicePosition";
     private static final String KEY_VOICES = "Voices";
     private static final String KEY_SAMPLE_TEXT = "SampleText";
     public static final Engine withEngine = Standard;
     SpinnerVoiceAdapter spinnerVoiceAdapter;
+    FaveVoiceAdapter faveVoiceAdapter;
     View progressBar;
     // Media player
     MediaPlayer mediaPlayer;
@@ -67,13 +69,18 @@ public class MainActivity extends Activity {
     private List<Voice> voices;
     // UI
     private Spinner voicesSpinner;
+    private Spinner favesSpinner;
     private EditText sampleTextEditText;
     private Button playButton;
     private ImageButton defaultTextButton;
     private int selectedPosition;
+    private int faveSelectedPosition;
 
     ArrayList<String> favoriteslist = new ArrayList<>();
     //static favoriteslist.add("test");
+
+    String startSSML = "<speak><p><prosody rate=-10%>";
+    String endSSML = "</prosody></p></speak>";
     
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -84,6 +91,7 @@ public class MainActivity extends Activity {
         playButton = findViewById(R.id.readButton);
         progressBar = findViewById(R.id.voicesProgressBar);
         voicesSpinner = findViewById(R.id.voicesSpinner);
+        favesSpinner = findViewById(R.id.voicesFave);
         defaultTextButton = findViewById(R.id.defaultTextButton);
         sampleTextEditText = findViewById(R.id.sampleText);
 
@@ -103,6 +111,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         outState.putInt(KEY_SELECTED_VOICE_POSITION, voicesSpinner.getSelectedItemPosition());
+        outState.putInt(KEY_SELECTED_FAVE_POSITION, favesSpinner.getSelectedItemPosition());
         outState.putSerializable(KEY_VOICES, (Serializable) voices);
         outState.putString(KEY_SAMPLE_TEXT, sampleTextEditText.getText().toString());
 
@@ -111,6 +120,7 @@ public class MainActivity extends Activity {
 
     void restoreInstanceState(Bundle savedInstanceState) {
         selectedPosition = savedInstanceState.getInt(KEY_SELECTED_VOICE_POSITION);
+        faveSelectedPosition = savedInstanceState.getInt(KEY_SELECTED_FAVE_POSITION);
         voices = (List<Voice>) savedInstanceState.getSerializable(KEY_VOICES);
 
         String sampleText = savedInstanceState.getString(KEY_SAMPLE_TEXT);
@@ -142,14 +152,22 @@ public class MainActivity extends Activity {
     }
 
     private void setupFavesSpinner() {
-        Spinner faveSpinner = (Spinner) findViewById(R.id.voicesFave);
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
-                this,
-                R.array.favorites_array,
-                android.R.layout.simple_spinner_item
-        );
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        faveSpinner.setAdapter(adapter);
+        faveVoiceAdapter = new FaveVoiceAdapter(MainActivity.this, new ArrayList<Voice>());
+        favesSpinner.setAdapter(faveVoiceAdapter);
+        favesSpinner.setVisibility(View.VISIBLE);
+
+        favesSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (view != null) {
+                    setDefaultTextForSelectedVoice();
+                }
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
     }
 
     void initPollyClient() {
@@ -183,7 +201,9 @@ public class MainActivity extends Activity {
                     @Override
                     public void run() {
                         spinnerVoiceAdapter.setVoices(voices);
+                        faveVoiceAdapter.setFaveVoices(voices);
                         voicesSpinner.setSelection(selectedPosition);
+                        favesSpinner.setSelection(faveSelectedPosition);
                         progressBar.setVisibility(View.INVISIBLE);
                         playButton.setEnabled(true);
                     }
@@ -257,9 +277,12 @@ public class MainActivity extends Activity {
     }
 
     void setDefaultTextForSelectedVoice() {
-        Voice selectedVoice = (Voice) voicesSpinner.getSelectedItem();
+        Voice selectedVoice = (Voice) favesSpinner.getSelectedItem();
         if (selectedVoice == null) {
-            return;
+            Voice normalSelectedVoice = (Voice) voicesSpinner.getSelectedItem();
+            if (normalSelectedVoice == null) {
+                return;
+            }
         }
 
         String sampleText = getSampleText(selectedVoice);
@@ -278,8 +301,11 @@ public class MainActivity extends Activity {
 
     public void playVoice(View view) {
         playButton.setEnabled(false);
-
-        Voice selectedVoice = (Voice) voicesSpinner.getSelectedItem();
+        Voice selectedVoice = (Voice) favesSpinner.getSelectedItem();
+        Voice electedVoice = (Voice) voicesSpinner.getSelectedItem();
+        if (selectedVoice == null) {
+            selectedVoice = electedVoice;
+        }
 
         String textToRead = sampleTextEditText.getText().toString();
 
@@ -288,15 +314,18 @@ public class MainActivity extends Activity {
             textToRead = getSampleText(selectedVoice);
         }
 
+        textToRead = (startSSML + textToRead + endSSML);
+
         // Create speech synthesis request.
         SynthesizeSpeechPresignRequest synthesizeSpeechPresignRequest =
                 new SynthesizeSpeechPresignRequest()
-                        // Set text to synthesize.
-                        .withText(textToRead)
                         // Set voice selected by the user.
                         .withVoiceId(selectedVoice.getId())
+                        .withTextType(TextType.Ssml)
                         // Set format to MP3.
-                        .withOutputFormat(OutputFormat.Mp3);
+                        .withOutputFormat(OutputFormat.Mp3)
+                        // Set text to synthesize.
+                        .withText(textToRead);
 
         // Get the presigned URL for synthesized speech audio stream.
         URL presignedSynthesizeSpeechUrl =

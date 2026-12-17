@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.TextView;
 
+import com.amazonaws.services.polly.model.Engine;
 import com.amazonaws.services.polly.model.Voice;
 
 import java.util.List;
@@ -21,7 +22,7 @@ public class FaveVoiceAdapter extends BaseAdapter {
         this.voices = voices;
     }
 
-    public void setVoices(List<Voice> voices) {
+    public void setFaveVoices(List<Voice> voices) {
         this.voices = voices;
         this.notifyDataSetChanged();
     }
