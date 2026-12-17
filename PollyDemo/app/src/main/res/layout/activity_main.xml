@@ -93,4 +93,13 @@
         android:layout_marginTop="16dp"
         android:layout_below="@+id/sampleText"
         android:layout_centerHorizontal="true" />
+
+    <CheckBox
+        android:button="@drawable/addfaves"
+        android:id="@+id/addFaveButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignRight="@+id/voicesSpinner"
+        android:background="@android:color/transparent"
+        android:layout_marginTop="12dp" />
 </RelativeLayout>

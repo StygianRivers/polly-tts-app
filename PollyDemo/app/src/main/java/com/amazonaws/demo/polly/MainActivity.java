@@ -28,6 +28,7 @@ import android.view.KeyEvent;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.Button;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.Spinner;
@@ -73,15 +74,16 @@ public class MainActivity extends Activity {
     private EditText sampleTextEditText;
     private Button playButton;
     private ImageButton defaultTextButton;
+    private CheckBox addFaveButton;
     private int selectedPosition;
     private int faveSelectedPosition;
-
-    ArrayList<String> favoriteslist = new ArrayList<>();
-    //static favoriteslist.add("test");
+    private ArrayList favoriteslist;
+    private ArrayList<Voice> voiceslist;
 
     String startSSML = "<speak><p><prosody rate=-10%>";
     String endSSML = "</prosody></p></speak>";
-    
+    //todo: make SSML easily editable in-app
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -93,9 +95,12 @@ public class MainActivity extends Activity {
         voicesSpinner = findViewById(R.id.voicesSpinner);
         favesSpinner = findViewById(R.id.voicesFave);
         defaultTextButton = findViewById(R.id.defaultTextButton);
+        addFaveButton = findViewById(R.id.addFaveButton);
         sampleTextEditText = findViewById(R.id.sampleText);
 
         progressBar.setVisibility(View.VISIBLE);
+
+        //todo: figure out how to make instanceStates save between terminations of the app
 
         if (savedInstanceState != null) {
             restoreInstanceState(savedInstanceState);
@@ -106,6 +111,7 @@ public class MainActivity extends Activity {
         setupNewMediaPlayer();
         setupSampleTextEditText();
         setupDefaultTextButton();
+        setupAddFaveButton();
     }
 
     @Override
@@ -133,13 +139,16 @@ public class MainActivity extends Activity {
     }
 
     private void setupVoiceSpinner() {
-        spinnerVoiceAdapter = new SpinnerVoiceAdapter(MainActivity.this, new ArrayList<Voice>());
+        spinnerVoiceAdapter = new SpinnerVoiceAdapter(MainActivity.this, voiceslist);
         voicesSpinner.setAdapter(spinnerVoiceAdapter);
         voicesSpinner.setVisibility(View.VISIBLE);
 
         voicesSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                if (addFaveButton.isChecked()) {
+                    addFaveButton.setChecked(false);
+                }
                 if (view != null) {
                     setDefaultTextForSelectedVoice();
                 }
@@ -152,7 +161,7 @@ public class MainActivity extends Activity {
     }
 
     private void setupFavesSpinner() {
-        faveVoiceAdapter = new FaveVoiceAdapter(MainActivity.this, new ArrayList<Voice>());
+        faveVoiceAdapter = new FaveVoiceAdapter(MainActivity.this, favoriteslist);
         favesSpinner.setAdapter(faveVoiceAdapter);
         favesSpinner.setVisibility(View.VISIBLE);
 
@@ -200,8 +209,7 @@ public class MainActivity extends Activity {
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        spinnerVoiceAdapter.setVoices(voices);
-                        faveVoiceAdapter.setFaveVoices(voices);
+                        spinnerVoiceAdapter.setVoices(voiceslist);
                         voicesSpinner.setSelection(selectedPosition);
                         favesSpinner.setSelection(faveSelectedPosition);
                         progressBar.setVisibility(View.INVISIBLE);
@@ -299,6 +307,24 @@ public class MainActivity extends Activity {
         });
     }
 
+    void setupAddFaveButton() {
+        addFaveButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (addFaveButton.isChecked()) {
+                    Voice selectedVoice = (Voice) favesSpinner.getSelectedItem();
+                    voiceslist.add(selectedVoice);
+                    favoriteslist.remove(selectedVoice);
+                }
+                else {
+                    Voice selectedVoice = (Voice) voicesSpinner.getSelectedItem();
+                    favoriteslist.add(selectedVoice);
+                    voiceslist.remove(selectedVoice);
+                }
+            }
+        });
+    }
+
     public void playVoice(View view) {
         playButton.setEnabled(false);
         Voice selectedVoice = (Voice) favesSpinner.getSelectedItem();
@@ -326,6 +352,8 @@ public class MainActivity extends Activity {
                         .withOutputFormat(OutputFormat.Mp3)
                         // Set text to synthesize.
                         .withText(textToRead);
+
+        //todo: save history of requests and make them visible and replayable in-app
 
         // Get the presigned URL for synthesized speech audio stream.
         URL presignedSynthesizeSpeechUrl =
